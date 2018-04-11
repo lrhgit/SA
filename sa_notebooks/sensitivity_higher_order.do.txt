@@ -1,0 +1,266 @@
+TITLE: Higher order sensitivity indices for interaction models
+
+AUTHOR: Vinzenz Gregor Eck at Expert Analytics
+AUTHOR: Jacob Sturdy at Department of Structural Engineering, NTNU
+AUTHOR: Leif Rune Hellevik at Department of Structural Engineering, NTNU
+
+DATE: today
+TOC: on
+
+
+## %%Mako functions and variables
+## %%include "mako.txt"
+
+
+@@@CODE ./ipynb_header.py
+
+@@@CODE ./matplotlib_header.py
+
+@@@CODE ./sensitivity_examples_nonlinear.py fromto:# import modules@# start the linear model
+
+
+======= A model with interaction =======
+label{sec:non_additive_model}
+
+For convenience and simplicity, we consider the same model as before:
+
+!bt
+\begin{equation}
+Y = \sum_{i=1}^{r} \Omega_i \, Z_i
+label{eq:non_add_model}
+\end{equation}
+!et
+
+The only difference is that we render (ref{eq:non_add_model})
+non-additive by letting both $\Omega_i$ and $Z_i$ be random
+variables. By doing so our model will have products of two distinct
+random variables, and consequently it will be a non-additive model, as it no longer fulfills the criterion:
+
+!bblock Definition: Additive model
+An "additive model": "https://chemicalstatistician.wordpress.com/2014/03/07/applied-statistics-lesson-of-the-day-additive-models-vs-interaction-models-in-2-factor-experimental-designs/" is the arithmetic sum of its individual random variables.
+!eblock
+
+In constrast, a `non-additive model`, is `not` simply a sum of its individual
+random variables. For our model (ref{eq:non_add_model}) the effect of
+$Z_i$ on $Y$ depends on the value of $\Omega_i$, and for this reason
+non-additive moldels are also often called `interaction models`.
+
+Note that $ Y = \sum_{i=1}^{r} \Omega_i \, Z_i^2$, will be an additive
+model for constant $\Omega_i$, but non-linear the individual $Z_i$.
+
+For our non-additive (interaction) model (ref{eq:non_add_model}) we
+assume $\Omega_i$ and $Z_i$ to be normaly distributed random
+variables:
+
+!bt
+\begin{align}
+Z_i & \sim N(0, \sigma_{Z_i}), \qquad i=1,2, \ldots, r \\
+\Omega_i & \sim N(\mu_{\Omega_i}, \sigma_{\Omega_i})
+\end{align}
+!et
+
+Which means that the distributions of $Z_i$ are unchanged, whereas the
+mean values $\mu_{\Omega_i}$ of the distributions of $\Omega_i$ are
+chosen to be non-zero:
+
+!bt
+\begin{equation}
+\mu_{\Omega_i} = 0.5 i, \qquad i=1,2, \ldots, r \qquad \textsf{such that} \qquad
+\bar{\Omega}_1 < \bar{\Omega}_3 < \bar{\Omega}_3 <\bar{\Omega}_4
+\end{equation}
+!et
+
+The number of random variables for our interaction model
+(ref{eq:non_add_model}) has increased to $N_{rv} = 2\, r$ and we arrange them in a vector in the following manner:
+!bt
+\begin{align}
+\mathbf{X}&= \left ( Z_1, Z_2, \ldots, Z_r, \Omega_1, \Omega_2, \ldots, \Omega_r \right)
+\end{align}
+!et
+
+
+
+Below we will demonstrate how the Sobol sensitivity indices may be
+computed with both the Monte Carlo Method and the Polynomial Chaos
+method. The python code for the model is:
+
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # start the linear model@# end the linear model
+
+
+=== Definition of the random input variables ===
+
+In this example of interaction models we set $r=4$ in
+(ref{eq:non_add_model}) and in the code snippet below we let the
+numpy-arrays `zm` and `wm` hold the expectations in the first column
+and the standard deviation in the second column of $Z_i$ and
+$\Omega_i$, repectively. You may uncomment the lines in the code
+snippet to set values of e.g. the standard deviations yourself.
+
+
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # definition of mu and sig@# end definition of mu and sig
+
+
+In this example we choose to set $r=4$ and use the chaospy package to
+define our random input variables for our model
+(ref{eq:non_add_model}). The function `generate_distributions` takes
+two numpy-arrays `zm` and `wm` as arguments, where `wm` is
+optional. Whenever `wm` is passed to the function (not `None`) it is
+treated as an array holding the expectation and standard deviations as
+`zm` and appended to the `xm` array to hold all the expectations and
+standard deviations for both $Z_i$ and $\Omega_i$. The marginal
+distributions (or probability density functions or pdf for short) for each element in `xm` are generated with repeated calls to chaospy for each elmement in `xm`: `[cp.Normal(*mu_sig) for mu_sig in xm]`. Note that the `*-operator` is used to unpack the arguments out of a list or tuple.   
+
+Finally, we generate the the joint pdf by unpacking all the elements
+in the list `marginal distributions` and passing them to `cp.J`, the
+joint probability density function of Chaospy.
+
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # definition of the distributions@# end definition of the distributions
+
+======= Scatter plots =======
+
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # generate the joint distribution@# Scatter plots of data for visual inspection of sensitivity
+
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # Scatter plots of data for visual inspection of sensitivity@# end scatter plots of data for visual inspection of sensitivity
+
+
+
+======= First order sensitivity coefficients =======
+
+=== Analytical computation of the sensitivity indices ===
+The calculation of the sensitivity indices for this model can be done analytically.
+We will use this as reference for the comparison with the results of the Monte Carlo and polynomial chaos method.
+
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # calculate the analytic sensitivity coefficients@# end inside analytic sens
+
+Now we will calculate of the sensitivity indices with both the Monte Carlo and polynomial chaos method:
+
+=== Define functions for computing the sensitivity indices with the MCM ===
+
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # calculate sens indices of non additive model@# end model evaluation
+
+=== Define functions for computing the sensitivity indices with polynomial chaos expansions ===
+
+@@@CODE ./sensitivity_examples_nonlinear.py fromto:# polynomial chaos sensitivity analysis@# end polynomial chaos sensitivity analysis
+
+
+=== Perform the computations  ===
+
+_MCM_
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # Monte Carlo@# compute with Polynomial Chaos
+
+_Polynomial chaos_
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # compute with Polynomial Chaos@# compare the computations
+
+_Compare the computations_
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # compare the computations@# Second order indices with gpc
+
+======= Second and higher order sensitivity coefficients =======
+
+In the "sensitivity introduction notebook":
+"sensitivity_introduction.ipynb" we introduced the first order
+sensitivity indices as:
+
+!bt
+\begin{equation}
+S_i = \frac{\text{V}_{Z_i}(E_{Z_{\sim i}} (Y\;|\;Z_i))}{\text{V}(Y)}
+\end{equation}
+!et
+
+
+Based on the seminal works of the Russian mathematician Sobol, we may
+introduce decompositions of the form:
+
+!bt
+\begin{align}
+V_i &= V \left ( E(Y\,|\, X_i) \right ) 
+label{eq:Vi} \\
+V_{ij} &= V \left ( E(Y\,|\, X_i, X_j) \right )  - V_i - V_j 
+label{eq:Vij} 
+\end{align}
+!et
+
+where we for convenience have dropped the subscripts for the
+expectation oprerator and the variance operator. Keep in mind
+that the outer operator always operates on the conditioned factors, in
+this case $X_i$ and $X_j$.
+
+   * The second order conditional variance $V \left ( E(Y\,|\, X_i, X_j) \right )$ is a measure of the combined effect of the pair $(X_i,X_j)$.
+   * The $V_{ij}$ is interaction term between the factors $X_i$ and $X_j$ and the combined effect minus the first order effetcs $V_i$ and $V_j$.
+   * The $V_{ij}$ captures the part of $V(Y)$ which cannot be expressed as a sum of the separate effects of $X_i$ and $X_j$
+
+By repeated introduction of progressively higher order conditional
+variences, the total variance of the output $V(Y)$ may be presented as
+a ANOVA-HDMR decomposition:
+
+!bt
+\begin{equation}
+V(Y) = \sum_{i} V_i +\sum_{i}\sum_{j>i} V_{ij}+ \sum_{i}\sum_{j>i}\sum_{l>j} V_{ijl}+\ldots + V_{12...k}
+\end{equation}
+!et
+
+which by division of $V(Y)$ yields the very useful relation:
+
+!bt
+\begin{equation}
+\sum_{i} S_i +\sum_{i}\sum_{j>i} S_{ij}+ \sum_{i}\sum_{j>i}\sum_{l>j} S_{ijl}+\ldots + S_{12...k} =1 
+label{eq:S_decomp}
+\end{equation}
+!et
+
+_Higher order sensitivity indices_
+
+The variance-based sensitivity indices in (ref{eq:S_decomp}) represent
+a way to express 100% of the variance of $Y$ regardless of whether $Y$
+is additive or non-additive. In other words, (ref{eq:S_decomp})
+provides a complete quantification of the sensitivity of the model
+with respect to its predictive factors. The only problem is that
+(ref{eq:S_decomp}) may have as many as $2^k-1$ terms for $k$ input factors.
+
+  * For $k=3$ this gives $2^3-1=7$ indices: $S_1$, $S_2$, $S_3$,$S_{12}$, $S_{13}$, $S_{23}$, $S_{123}$,
+  * For $k=10$ we get $2^{10}-1=1023$ indices, which is neither tractable and informative in practice. 
+
+Of the $2^k-1$ terms we have:
+  * $k$ first order indices $S_i$
+  * $ {k\choose 2} =\frac{k!}{2!\,(k-2)!}$ second order indices $S_{ij}$
+  * $ {k\choose 3}$ third order indices $S_{ijk}$
+  * ..and so on
+
+The computation of the second order indices for our model example is
+illustrated in the code snippet below. For our simple model,
+interaction terms higher then second order will be zero. Consequently,
+by (ref{eq:S_decomp}) the sum of the first and second order indicecs
+should sum up to unity. We test that this is indeed the case by
+printing the sum. Further, we compute the error for the indices
+computed with `chaospy` for each individual index.
+
+@@@CODE ./sensitivity_examples_nonlinear.py fromto:  # Second order indices with gpc@# end second order
+
+The important thing to realize is that the number of interaction terms
+increase exponentialy as the number of input factors $k$ increase.  In
+this case, the remedy offered by variance based analysis is to compute
+the 'total effect term', which we will outline in the following.
+
+
+
+======= Convergence Analysis =======
+===== Monte Carlo Method =====
+This may take a while. Be patient!
+(You can also reduce iteration number for averaging.)
+
+Convergence analysis for the monte carlo method:
+
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # Convergence Monte Carlo with random sampling@# Plot results for monte carlo figure individual
+
+Plotting the individual sensitivity indices:
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # Plot results for monte carlo figure individual@# Convergence Polynomial Chaos
+
+===== Polynomial Chaos =====
+(Note how much faster this is.)
+Convergence analysis for the polynomial chaos method:
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # Convergence Polynomial Chaos@# Plot results for polynomial chaos individual
+
+Plotting the individual sensitivity indices:
+@@@CODE ./sensitivity_examples_nonlinear.py fromto: # Plot results for polynomial chaos individual@# Convergence Monte Carlo with sobol sampling
+
+
+
