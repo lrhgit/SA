@@ -1,0 +1,38 @@
+======= Local versus global sensitivity analysis =======
+
+Motivation and useful purposes of sensitivity analysis
+
+ * Parameter prioritization of parameters of high sensitivity (importance)
+ * Parameter fixation of parameters of low sensitivity (importance)
+ * Reveal surprising relations/properties of the model
+ * Indentify critical regions in the input parameter space
+
+
+===== Local approaches based on derivatives =====
+
+Many sensitivity analyses found in the scientific literature are based
+on derivatives.  This fact has naturally a rational basis as the
+partial derivative $\partial y/\partial Z_i$ of a model predicion $y$
+with respect to an input $Z_i$, can be understood as the mathematical
+representation of the sensitivity of $y$ with respect to $Z_i$.
+
+Even though a local, partial derivative approach is computationallyXS
+inexpensive it has in general limited usage for nonlinear models. The
+derivatives are linearizations of the model sensitivities around the
+point in the parameter space at which they are evaluated, and may only
+be extrapolated to provide information on the sensitivity in other
+regions of the parameter space in the case of a linear model.
+
+To illustrate the fraction of the parameter space one at maximum might
+explore with the local partial derivative approach (also called the
+one factor at the time (OAT) approach) we provide a code snippet which
+calculates the ratio of a "hypersphere":
+"https://en.wikipedia.org/wiki/N-sphere#Recurrences" to a hypercube.
+
+@@@CODE ./oat_illustration.py fromto:# See https://en.wikipedia.org/wiki/N-sphere#Recurrences@
+
+
+FIGURE: [figs/hypersphere, width=400 frac=0.7] Ratio of hypersphere volume to hypercube volume. 
+
+
+
