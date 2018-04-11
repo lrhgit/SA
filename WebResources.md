@@ -64,7 +64,7 @@ Course Link: [Discovering Uncertainty and Knowledge Quality Assessment](https://
 
 ## Websites dedicated to uncertainty and quality in science for policy
 ### [nusap.net](http://www.nusap.net)
-Website with numerous tutorials and resources related to the NUSAP (Numerla Unit Spread Assessment Pedigree) approach and notational system to uncertainty assessment and communication
+Website with numerous tutorials and resources related to the NUSAP (Numerla Unit Spread Assessment Pedigree) approach and notational system to uncertainty assessment and communication.
 ### [JRC SAMO website on Sensitivity Analysis](https://ec.europa.eu/jrc/en/samo)
 This webssite by JRC SAMO provides a general introoduction to Sensitivity Analysis of mathematical models. It has a FAQ, introduces the various methods such as Global Sensitivity Analysis, Monte Carlo Analysis, Response Surface Methodlogy, Screening Designs, Local Differential Analysis, FORM and SORM. It provides and discusses software tools for sensitivity analysis such as SimLab and presents an overview of handbooks and reference books for the field of Sensitivity Analysis. Every two years SAMO organises a summer school in Sensitivity Analysis.
 ### [Books and excerpts at andreasaltelli.eu](http://www.andreasaltelli.eu/resources)
