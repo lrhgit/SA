@@ -1,5 +1,5 @@
 Peder Sather project Mainstreaming Sensitivity Analysis and Uncertainty Auditing, 2018.
-# Annotated list of educational web resources =====
+# Annotated list of educational web resources
 _Author: Jeroen P. van der Sluijs [Jeroen.Sluijs@uib.no](mailto:Jeroen.Sluijs@uib.no)_
 
 ## Online courses
