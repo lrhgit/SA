@@ -72,3 +72,7 @@ Selection of books, bookchapters and articles in the field of sensitivity analys
 * [Guidance for uncertainty assessment and communication of Netherlands Environmental Assessment Agency](http://www.pbl.nl/sites/default/files/cms/publicaties/PBL_2013_Guidance-for-uncertainty-assessment-and-communication_712.pdf)
 * [Expert Elicitation: Methodological suggestions for its use in environmental health impact assessments](http://www.nusap.net/downloads/reports/Expert_Elicitation.pdf)
     * [short article version: The use of expert elicitation in environmental health impact assessment: a seven step procedure](https://ehjournal.biomedcentral.com/articles/10.1186/1476-069X-9-19)
+
+## Background- and Training material from past courses
+* [Training workshop on Science Policy and Epidemiology, 21-23 Nov 2011, Florence](http://nusap.net/spe/)
+* [Winter School on Integrating Uncertainty within Environmental Health Impact Assessment, Loch Tay 20-22 Jan 2010](http://nusap.net/intareseuncertaintytraining/)
