@@ -29,6 +29,7 @@ Develop your contribution:
 Pull the latest changes from upstream:
 
 > git checkout master
+
 > git pull upstream master
 
 Create a branch for the feature you want to work on. 
