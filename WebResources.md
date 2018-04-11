@@ -73,6 +73,7 @@ Selection of (hand)books, bookchapters and articles in the field of sensitivity 
 ## Good practice guidances
 * [Uncertainty Communication: Issues and good practice](http://www.nusap.net/downloads/reports/uncertainty_communication.pdf)
 * [Guidance for uncertainty assessment and communication of Netherlands Environmental Assessment Agency](http://www.pbl.nl/sites/default/files/cms/publicaties/PBL_2013_Guidance-for-uncertainty-assessment-and-communication_712.pdf)
+* [Guide for Uncertainty Communication](http://www.pbl.nl/sites/default/files/cms/publicaties/PBL_2013_Guide-for-uncertainty-communication_1339.pdf)
 * [Expert Elicitation: Methodological suggestions for its use in environmental health impact assessments](http://www.nusap.net/downloads/reports/Expert_Elicitation.pdf)
     * [short article version: The use of expert elicitation in environmental health impact assessment: a seven step procedure](https://ehjournal.biomedcentral.com/articles/10.1186/1476-069X-9-19)
 * [Tool Catalogue for Uncertainty Assessment](http://www.nusap.net/downloads/toolcatalogue.pdf))
