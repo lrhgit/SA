@@ -57,6 +57,7 @@ This online teaching resource on uncertainty and knowledge quality in science fo
 ## Online video lectures
 * [Ethics of quantification, dr. Andrea Saltelli, 1h20m](https://lecturenet.uu.nl/Site1/Play/6d9556fa70a54bcda8fce94e5e961b961d?catalog=2cf43b36-8b30-4dad-a791-ff69ccda6fa2)
 * [Responsible Evidence Appraisal, prof. Dr. Jeroen P. van der Sluijs, 1h27m](https://vimeo.com/183311822)
+* [Uncertainties and Quality Assurance in Research, prof dr. Jeroen P. van der Sluijs, 1h25m](https://lecturenet.uu.nl/Site1/Play/17e881d9702f46f6a087dc8053063b721d?catalog=f48a78cf-2f52-44d3-8ebb-025bb411a0ba)
 
 ## Websites dedicated to uncertainty and quality in science for policy
 ### [nusap.net](http://www.nusap.net)
