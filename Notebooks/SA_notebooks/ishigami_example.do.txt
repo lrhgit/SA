@@ -1,0 +1,41 @@
+TITLE: Polynomial Chaos with the Ishigami Function
+AUTHOR: Jacob Sturdy at Department of Structural Engineering, NTNU
+DATE: today
+TOC: on
+
+## %%Mako functions and variables
+## %%include "mako.txt"
+
+@@@CODE ./ipynb_header.py
+
+@@@CODE ./matplotlib_header.py
+
+!bc pyhid
+import chaospy as cp
+import numpy as np
+from numpy import linalg as LA
+!ec
+
+======= Introduction =======
+label{sec:introduction}
+
+The Ishigami function 
+
+!bt
+\begin{equation}
+y = \sin(z_1) + a \sin^2(z_2) + b z_3^4 \sin(z_1)
+\end{equation}
+!et
+is a commonly used benchmark function for sensitivity analysis. You will now get the chance to evaluate polynomial chaos on this function.
+
+Each component of $\Z$ is distributed uniformly over the range $(-\pi, \pi)$ and $a=7$ while $b=0.1$.
+
+These two functions implement the function in python as well as the exact solutions for its mean, variance and sensitivities.
+@@@CODE ./ishigami_example.py
+
+Compare the results you get for different methods of performing polynomial chaos with this function. What sampling methods work best?
+
+
+
+
+

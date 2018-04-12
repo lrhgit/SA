@@ -1,0 +1,64 @@
+TITLE: A tutorial on chaospy
+AUTHOR: Leif Rune Hellevik at Department of Structural Engineering, NTNU
+DATE: today
+TOC: on
+
+
+## %%Mako functions and variables
+## %%include "mako.txt"
+
+@@@CODE ./ipynb_header.py
+
+@@@CODE ./matplotlib_header.py
+
+
+========= The chaospy module =========
+
+How to import the chaospy module
+
+@@@CODE ./chaospy_tut.py fromto:import chaospy as pc@def model
+
+
+For convenience we use a very simple model (which may be replaced by
+your deterministic model or PDE-solver), namely an exponential decay
+function $y(t)$ with two parameters stored in the numpy array 'x':
+
+!bt
+\begin{equation}
+y(t) = x_0 \, e^{-x_1 t}
+label{}
+\end{equation}
+!et
+
+which may be implemented in python as:
+@@@CODE ./chaospy_tut.py fromto:def model@t=linspace
+
+
+and may be plotted by:
+@@@CODE ./chaospy_tut.py fromto:t=linspace@pdf1
+
+=== How to create distributions for model parameters ===
+
+@@@CODE ./chaospy_tut.py fromto:pdf1@\# Sample from 
+
+=== Generate solutions of samples of model parameters ===
+
+@@@CODE ./chaospy_tut.py fromto:nr_samples\=300@\# Check for convergence
+
+
+=== Generate statistics based on the sampled solutions  (Monte Carlo) ===
+
+@@@CODE ./chaospy_tut.py fromto:nr_samples\=400@\# Various
+
+=== Compare sampling schemes in the parameter space ===
+@@@CODE ./chaospy_tut.py fromto:\# Various@\# Effect of sampling
+
+=== Impact of sampling strategy on convergence of Monte Carlo simulations ===
+@@@CODE ./chaospy_tut.py fromto:\# Effect of sampling@\# Polychaos
+
+=== Polynomial chaos expansions ===
+
+@@@CODE ./chaospy_tut.py fromto:\# Polychaos@\# new
+
+
+BIBFILE: papers.pub
