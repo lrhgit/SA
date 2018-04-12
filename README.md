@@ -52,6 +52,9 @@ in your commit message:
 - DAT : for adding or changing data files
 - STY : style changes, such as whitespace changes that should not alter the functioning
 -
+> git add *
+
+> git commit -m "BUG: fixed bug in Sobol sampling"
 
 To submit your contribution:
 
