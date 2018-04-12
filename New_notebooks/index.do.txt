@@ -1,0 +1,34 @@
+======= An introductory notebook on uncertainty quantification and sensitivity analysis, sensitivity auditing and NUSAP =======
+
+
+# AUTHOR: Samuele lo Piano
+# AUTHOR: Andrea Saltelli
+# AUTHOR: Leif Rune Hellevik
+
+_Samuele Lo Piano_, _Andrea Saltelli_, _Leif Rune Hellevik_
+
+In this git we have collected a number of notebooks aiming at
+introducing you to the application of uncertainty quantification and
+sensitivity analysis (UQSA).
+
+Below you find a hyperlinked overview which will take you to the various subtopics we have found to be useful in UQSA. 
+
+  * "Silver": "silver.ipynb"
+  * "Low-discrepancy Sobol sequency": "sobol_sequence.ipynb"
+  * "Testfunctions": "testfunctions2.ipynb"
+
+=== Acknowledgements ===
+
+This collection of notebooks were developed with financial support from the
+"Peder Sather Center for Advanced Study": "http://sathercenter.berkeley.edu"
+
+
+======= Section heading (h1) =======
+
+!bt
+\begin{equation}
+\alpha
+label{}
+\end{equation}
+!et
+
