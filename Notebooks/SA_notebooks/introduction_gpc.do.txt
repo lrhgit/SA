@@ -1,0 +1,493 @@
+TITLE: A practical introduction to polynomial chaos with the chaospy package
+AUTHOR: Vinzenz Gregor Eck at Expert Analytics, Oslo
+AUTHOR: Jacob Sturdy at Department of Structural Engineering, NTNU
+DATE: today
+TOC: on
+
+## %%Mako functions and variables
+## %%include "mako.txt"
+
+@@@CODE ./ipynb_header.py
+
+@@@CODE ./matplotlib_header.py
+
+!bc pyhid
+import chaospy as cp
+import numpy as np
+from numpy import linalg as LA
+!ec
+
+======= Introduction =======
+label{sec:introduction}
+
+To conduct UQSA with the polynomial chaos (PC) method we use the python package `chaospy`.
+This package includes many features and methods to apply non-intrusive polynomial chaos to any model with
+few lines of code.
+Since, `chaospy` allows for convenient definition of random variables, calculation of joint distributions and generation of samples,
+we apply `chaospy` as well for the Monte Carlo method.
+
+In the following we will briefly describe the theory of polynomial chaos and give a practical step by step guide
+for the application of `chaospy`.
+
+======= Polynomial chaos =======
+label{sec:polynomialChaos}
+
+For a more in depth introduction to the polynomial chaos method see (cite{xiu_numerical_2010, smith_uncertainty_2013}).
+
+===== Concept =====
+
+The main concept of polynomial chaos is to approximate the stochastic model response of a model with stochastic input as polynomial expansion relating the response to the inputs.
+For simplicity, we consider a model function $f$ which takes random variables $\Z$ and non-random variables as
+spatial coordinates $x$ or time $t$, as input:
+!bt
+\begin{equation}
+\Y = \bl{}(x, t, \Z)
+\end{equation}
+!et
+Then we seek to generate a polynomial expansion such that we can approximate the model response.
+!bt
+\begin{equation}
+\Y = \bl{}(x, t, \Z) \approx \bla = \sip v_i(x, t) \Phi_i(\Z),
+\end{equation}
+!et
+where $v_i$ are the expansion coefficients, which are only dependent on the non-stochastic parameters, and $\Phi_i$ are orthogonal polynomials, which depend
+solely on the random input parameter $\Z$.
+Once the polynomial expansion is calculated, we can analytically calculate the statistics of approximated model output.
+
+Since polynomial chaos generally requires fewer model evaluations to estimates statistics than Monte Carlo methods, this method is preferable applied for models which need long computational time.
+
+=== Applicability ===
+
+Polynomial chaos may be applied in a wide variety of situations. Requirements for convergence are simply that the function be square integrable with respect to the inner product associated with the orthogonal polynomials. In otherwords if the function has a finite variance, polynomial chaos may be applied without worrying too much. The caveat to this fact is that convergence may not necessarily be fast! The smoother the function the faster the convergence. Polynomial choas can handle discontinuities, however, it may be advisable to reformulate the problem in these situations (see Feinberg, Eck and Langtangen 2016...).
+
+===== Orthogonal polynomials =====
+As state above the polynomial chaos expansion consists of a sum of basis polynomials in the input parameters $\Z$. 
+By using orthogonal polynomials as the basis polynomials the efficiency of the convergence may be improved, and the use of the expansion in uncertainty quantification and sensitivity analysis is simplified.
+Orthogonality of functions is a general concept developed for functional analysis within an inner product space. Typically the inner product of two functions is defined as a weighted integral of the product of the functions over a domain of interest.
+
+!bblock
+In particular for the purposes of polynomial chaos the inner product of two polynomials is defined as the expected value of their product, i.e. the integral of their product weighted with respect to the distribution of random input parameters.
+Two polynomials are orthogonal if their inner product is 0, and a set of orthogonal polynomials is orthogonal if every pair of distinct polynomials are orthogonal.
+
+The following equalities hold for the orthogonal basis polynomials used in  polynomial chaos
+!bt
+\begin{align*}
+ \E(\Phi_i(\Z)\Phi_j(\Z)) &= \langle \Phi_i(\Z),\Phi_j(\Z) \rangle\\
+ &= \intO \Phi_i(z)\Phi_j(z)w(z) dz \\
+ &= \intO \Phi_i(z)\Phi_j(z)f(z) dz  \\
+ &= \intdF{\Phi_i(z)\Phi_j(z)} = h_j \delta_{ij},
+\end{align*}
+!et
+where $h_j$ is equal to the normalisation factor of the used polynomials, and $\Phi_i(\Z)$ indicates the substitution of the random variable $\Z$ as the polynomial's variable.
+Note that $\Phi_0$ is a polynomial of degree zero, i.e. a constant thus $\E(\Phi_0\Phi_j) = \Phi_0 \E(\Phi_j) = 0$ which implies that $\E(\Phi_j) = 0$ for $j \neq 0$. 
+!eblock
+
+Once the random inputs $\Z$ are properly defined with marginal distributions, orthogonal polynomials can be constructed.
+For most univariate distributions, polynomial bases functions are defined, and listed in the Asker Wilkeys scheme.
+A set of orthogonal polynomials can be created from those basis polynomials with orthogonalization methods as Cholesky decomposition, three terms recursion, and modified Gram-Schmidt.
+ 
+
+===== Expansion coefficients =====
+
+There are two non-intrusive ways of approximating a polynomial chaos expansion coefficients:
+
+=== Regression ===
+
+Supposing a polynomial expansion approximation $\bla = \sum_i v_i \Phi_i$,
+then *stochastic collocation* specifies a set of nodes, $\Theta_{M} = \Zsamples$, where the deterministic values of $\bla=\bl$.
+The task is thus to find suitable coefficients $v_i$ such that this condition is satisfied.
+Considering the existence of a set of collocation nodes $\Zsamples$, then $\bla = \sum_i v_i \Phi_i$ can be
+ formed into linear system of equations for the coefficients $v_i$ at these nodes:
+!bt
+\begin{equation}
+\begin{bmatrix}
+\Phi_0(\zk{1}) & \cdots & \Phi_P(\zk{1}) \\
+\vdots & & \vdots \\
+\Phi_0(\zk{N}) & \cdot & \Phi_P(\zk{n})
+\end{bmatrix}
+\begin{bmatrix}
+v_{0}\\
+\vdots \\
+v_{P}
+\end{bmatrix}
+= \begin{bmatrix}
+\bl(\zk{1}) \\
+\vdots \\
+\bl (\zk{N})
+\end{bmatrix}
+\end{equation}
+label{eq:stochColl}
+!et
+
+Now we can use regression to achieve the relaxed condition that $\bla$ is "sufficiently close" to $\bl$ at $\Zsamples$.
+This is done by choosing a larger number of samples so that (ref{eq:stochColl}) is over determined and
+then minimizing the appropriate error $\norm{R}{\bla-\bl}$ over $\Zsamples$.
+Ordinary least squares, Ridge-Regression, and Tikhonov-Regularization are all regression methods that may be applied to this problem.
+
+=== Pseudo-spectral projection ===
+
+Discrete projection refers to the approximation of coefficients for $\bla = \sip v_i \Phi_i$, by directly approximating the orthogonal projection coefficients
+!bt
+\begin{equation}
+v_i = \frac{1}{h_i} \E(\bl \Phi_i) = \frac{1}{h_i} \intO \bl \Phi_i dF_z,
+\end{equation}
+!et
+using a quadrature scheme to calculate the integral $\intO \bl \Phi_i dF_z$ as a sum $\sip w_i \bl(\zk{i})$, where $w_i$ are the quadrature weights.
+
+This results in an approximation $\tilde{v}_{i}$ of $v_{i}$ the error between the final approximation may be split
+!bt
+\begin{equation}
+\lVert{\bla - \bl}\rVert \leq \lVert \sum_{i=1}^{P} v_i \Phi_i - \bl{} \rVert + \lVert {\sip \left( v_i - \tilde{v}_i \right)\Phi_i} \rVert
+\label{eq:ps_error}
+\end{equation}
+!et
+where the first term is called the truncation error and the second term the quadrature error.
+Thus one may consider the maximal accuracy for a given polynomial order $P$ and see this should be achieved as the quadrature error is reduced to almost 0 by increased number of collocation nodes.
+
+===== Statistics =====
+
+Once the expansion was generated, it can be used directly to calculated statistics for the uncertainty and sensitivity analysis.
+The two most common measures for uncertainty quantification, _expected value_ and _variance_, can be calculated by
+inserting the expansion into the definition of the measures.
+
+The expected value is equal to the first expansion coefficient:
+!bt
+\begin{equation}
+  \begin{aligned}
+    \Exp(Y) \approx \intO \sip v_i \Phi_i(\z{}) dF_Z(\z) = v_1.
+  \end{aligned}
+    \label{eq:expectedValue_gPCE}
+\end{equation}
+!et
+
+The variance is the sum of squared expansion coefficients multiplied by normalisation constants of the polynomials:
+!bt
+  \begin{equation}
+    \begin{aligned}
+    \Var(Y) &\approx \Exp{(\v(\Z)-\Exp(Y))^2} = \int_{\Omega}(\v(\z) - v_1)^2 dF_Z(\z) \\
+    &=  \int_{\Omega}\left(\sip v_i \Phi_i(\z) \right)^2 dF_Z(\z) - v_1^2 = \sip v_i^2 \int_{\Omega}{\Phi^2_i(\z)}dF_Z(\z) - v_1^2 \\
+    &= \sip v_i^2 h_i - v_1^2 = \sum_{i=2}^{P} v_i^2 h_i
+  \end{aligned}
+  \label{eq:variance_gPCE}
+\end{equation}
+!et
+(Note the orthogonality of individual terms implies their covariance is zero, thus the variance is simply the sum of the variances of the terms.)
+
+The Sobol indices may be calculated quite simply from the expansion terms due to the fact that the ANOVA decomposition is unique. Thus the main effect of a parameter $z_i$ is simply the variance of all terms only in $z_i$. Explicitly let $\mathcal{A}_{i} = \{k | \Phi_{k}(\mathbf{z}) = \Phi_{k}(z_i)\} $ ,i.e. $\mathcal{A}_{i}$ is the set of all indices of basis functions depending only on $z_i$ then
+!bt
+  \begin{equation}
+    \begin{aligned}
+    f_i &= \sum_{k\in \mathcal{A}_{i}} v_{k} \Phi_{k} \implies \\
+    S_i &= \frac{1}{\Var(Y)} \sum_{k\in \mathcal{A}_{i}} \Var(v_{k} \Phi_{k}) \\
+    S_i &= \frac{1}{\Var(Y)} \sum_{k\in \mathcal{A}_{i}} v_{k}^2 h_{k} 
+  \end{aligned}
+  \label{eq:sensitivity_gPCE}
+\end{equation}
+!et
+and similarly one may define $\mathcal{A}_{ij}$ for pairwise combinations of inputs and further to calculate all orders of sensitivities.
+
+
+
+
+======= Chaospy =======
+label{sec:chaospy}
+
+The python package `chaospy` an introductory paper to the package including a comparison to other software packages is
+presented here (cite{feinberg_2015}).
+You can find an introduction, tutorials and the source code at the projects homepage: https://github.com/jonathf/chaospy.
+
+The installation of the package can be done via `pip`:
+!bc
+pip install chaospy
+!ec
+
+In the following we will use the import naming convention of the package creator to import the package in python:
+!bc
+import chaospy as cp
+!ec
+Therefore it will be convenient to see whenever a method of the package is applied.
+
+The package `chaospy` is doc-string annotated which means that every method provides a short help text with small examples.
+To show the method documentation simply type a `?` after the method name in a ipython console or notebook.
+As shown in the following two examples:
+@@@CODE ./introduction_chaospy.py fromto: # show help for uniform distributions@# show help for sample generation
+
+@@@CODE ./introduction_chaospy.py fromto: # show help for sample generation@# end help
+
+===== Steps for polynomial chaos analysis with chaospy =====
+label{sec:uqsaChaospy}
+
+To conduct UQSA analysis with polynomial chaos we need to follow the following steps:
+
+* Definition of the marginal and joint distributions
+* Generation of the orthogonal polynomials
+* Linear regression
+  * Generation of samples
+  * `Evaluation of the model for all samples`
+  * Generation of the polynomial chaos expansion
+* Pseudo-spectral projection
+  * Generation of integration nodes and weights
+  * `Evaluation of the model for all nodes`
+  * Generation of the polynomial chaos expansion
+* Calculations of all statistics
+
+Note, that steps  _3 Linear regression_  and _4 Pseudo-spectral projection_ are interchangeable. They are simply different methods of cacluating the expansion coefficients. In both cases
+generate a set of points in the parameter space where the model must be evaluated (steps 3.b and 4.b, respectively).
+
+
+===== Step 1: Definition of marginal and joint distributions =====
+label{sec:distributions}
+
+The analysis of a each model starts with the definition of the marginal distributions for each random model input, i.e. describing it as
+random variable.
+Univariate random variables can be defined with `chaospy` by calling the class-constructor of a distribution type, e.g `cp.Normal()`, with arguments to describe the particular distribution, e.g. mean value and standard deviation for `cp.Normal`.
+The help function can be used to find out more about the required arguments, e.g. `help(cp.Normal)`.
+
+In the following an example for 3 random variables with uniform, normal and log-normal distribution:
+@@@CODE ./introduction_chaospy.py fromto: # simple distributions@# end simple distributions
+
+After all random input variables are defined with univariate random variables a multi-variate random variable and its joint distribution
+can be constructed with the following command:
+@@@CODE ./introduction_chaospy.py fromto: # joint distributions@# end joint distributions
+
+It is also possible to construct independent identical distributed random variables from any univariate variable:
+@@@CODE ./introduction_chaospy.py fromto: # creating iid variables@# end creating iid variables
+
+All 64 distributions available in the chaospy package can be found in the following table:
+
+|------------------c--------------------------------------c--------------------------------------c--------------------------------------c-------------------|
+| Distributions   |    implemented              |    in chaospy                 |                                      |
+|------------------c--------------------------------------c--------------------------------------c--------------------------------------c-------------------|
+| Alpha                                | Birnbaum-Sanders                   | Laplace                              | Power log-normal                     |
+| Anglit                               | Fisher-Snedecor                    | Levy                                 | Power normal                         |
+| Arcsinus                             | Fisk/log-logistic                    | Log-gamma                            | Raised cosine                        |
+| Beta                                 | Folded Cauchy                        | Log-laplace                          | Rayleigh                             |
+| Brandford                            | Folded normal                        | Log-normal                           | Reciprocal                           |
+| Burr                                 | Frechet                              | Log-uniform                          | Right-skewed Gumbel                  |
+| Cauchy                               | Gamma                                | Logistic                             | Student-T                            |
+| Chi                                  | Gen. exponential                     | Lomax                                | Triangle                             |
+| Chi-square                           | Gen. extreme value                   | Maxwell                              | Truncated exponential                |
+| Double Gamma                         | Gen. gamma                           | Mielke's beta-kappa                | Truncated normal                     |
+| Double Weibull                       | Gen. half-logistic                   | Nakagami                             | Tukey-Lambda                         |
+| Epanechnikov                         | Gilbrat                              | Non-central chi-squared              | Uniform                              |
+| Erlang                               | Truncated Gumbel                     | Non-central Student-T                | Wald                                 |
+| Exponential                          | Gumbel                               | Non-central F                        | Weibull                              |
+| Exponential power                    | Hypergeometric secant                | Normal                               | Wigner                               |
+| Exponential Weibull                  | Kumaraswamy                          | Pareto (first kind)                  | Wrapped Cauchy                       |
+|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
+
+
+===== Step 2: Orthogonal Polynomials =====
+label{sec:orthogonalPolynomials}
+
+The orthogonal polynomials can be generated with different methods, in `chaospy` there are 4 methods implemented. The
+most stable method, and therefore most advised is the *three terms recursion* method.
+
+|------------c--------------------------c-------------|
+| Orthogonalization Method |                          |
+|------------c--------------------------c-------------|
+| Cholesky decomposition   | cp.orth\_chol            |
+| Three terms recursion    | cp.orth\_ttr             |
+| Modified Gram-Schmidt    | cp.orth\_gs              |
+|-----------------------------------------------------|
+
+
+Regarding the *three terms recursion* method:
+For the distributions Normal, Uniform, Gamma, Log-normal, Triangle, Beta and stochastic independent variable combinations of those,
+the three terms recursion coefficients are known.
+For all other distributions the coefficients are estimated numerically.
+The *three terms recursion* method is then also called _discretized stieltjes method_.
+
+The most stable method and therefore most applied method is the _three terms recursion_ (_discretized stieltjes method_) method.
+
+We will look at all in a small example, try to increase the polynomial order and the instabilities of the methods become visible.
+
+@@@CODE ./introduction_chaospy.py fromto: # example orthogonalization schemes@# end example orthogonalization schemes
+
+
+===== Step 3.: Linear regression =====
+
+The linear regression method requires to conduct the three following steps:
+
+o Generation of samples
+o `Evaluation of the model for all samples`
+o Generation of the polynomial chaos expansion
+
+In the following we will not consider the model evaluation.
+
+=== Step 3.a: Sampling ===
+label{sec:sampling}
+
+Once a random variable is defined or a joint random variable, also referred as distribution here, the following
+method can be used to generate as set of samples:
+@@@CODE ./introduction_chaospy.py fromto: # sampling in chaospy@# end sampling chaospy
+
+The method takes the arguments _size_ which is the number of samples and _rule_ which is the applied sampling scheme.
+The following example shows the creation of 2 set of samples for the sampling schemes *(Pseudo-)Random* and *Hammersley*.
+
+@@@CODE ./introduction_chaospy.py fromto: # example sampling@# end example sampling
+
+All sampling schemes implemented in chaospy are listed in the following table:
+
+|--------c------------------c------------------c---------|
+| Key              | Name             | Nested           |
+|--------c------------------c------------------c---------|
+| C                | Chebyshev nodes  | no               |
+| NC               | Nested Chebyshev | yes              |
+| K                | Korobov          | no               |
+| R                | (Pseudo-)Random  | no               |
+| RG               | Regular grid     | no               |
+| NG               | Nested grid      | yes              |
+| L                | Latin hypercube  | no               |
+| S                | Sobol            | yes              |
+| H                | Halton           | yes              |
+| M                | Hammersley       | yes              |
+|--------------------------------------------------------|
+
+=== Step 3.a.i: Importing and exporting samples ===
+
+It may be useful to export the samples from `chaospy` for use in another program. The most useful format for exporting the samples likely depends on the external program, but it is quite simple to save the samples as a `CSV` file with a delimeter of your choice:
+
+@@@CODE ./introduction_chaospy.py fromto: # example save samples@# end example save samples
+
+Each row of the csv file now contains a single sample from the joint distribution with the columns corresponding to each component.
+
+Now you may evaluate these samples with an external program and save the resulting data into a similarly formatted `CSV` file. Again each row should correspond to a single sample value and each column to different components of the model output.
+
+@@@CODE ./introduction_chaospy.py fromto: # example load samples@# end example load samples
+
+=== Step 3.c: Polynomial Chaos Expansion ===
+
+After the model is evaluated for all samples, the polynomial chaos expansion can be generated with the following method:
+@@@CODE ./introduction_chaospy.py fromto: # linear regression in chaospy@# end linear regression in chaospy
+
+In the following we show a complete example for polynomial chaos expansion using the linear regression.
+The model applied the very simple mathematical expression:
+!bt
+\begin{equation}
+ y(z_1, z_2) = z_1 + z_1 z_2
+label{eq:dummy_model}
+\end{equation}
+!et
+The random variables for $Z_1, Z_2$ are defined as simple uniform random variables:
+!bt
+\begin{equation}
+Z_1 = \mbox{U}(0,1), \quad Z_2 = \mbox{U}(0,1)
+label{eq:dummy_rv}
+\end{equation}
+!et
+
+The mean of this should be $\frac{3}{4}$, the variance should be $\frac{31}{144}$ and the sensitivites to $Z_1$ and $Z_2$ are respectively $\frac{3}{31}$ and $\frac{27}{31}$.
+
+Here is the annotated example code with all steps required to generate a polynomial chaos expansion with
+linear regression:
+@@@CODE ./introduction_chaospy.py fromto: # example linear regression@# end example linear regression
+
+===== Step 4: Pseudo-spectral projection =====
+
+=== Step 4.a: Quadrature nodes and weights ===
+label{sec:quadrature}
+
+Once a random variable is defined or joint random variables, also referred as distribution here, the following
+method can be used to generate nodes and weights for different quadrature methods:
+
+@@@CODE ./introduction_chaospy.py fromto: # quadrature in polychaos@# end quadrature in polychaos
+
+We will look at the following arguments of the method: _order_ is the order of the quadrature, _domain_ is
+the , _rule_ is the *name* or *key* of the quadrature rule to apply.
+
+In the following example we look at some quadrature nodes for the same uniform variables as for the sampling,
+for Optimal Gaussian quadrature and Clenshaw-Curtis quadrature.
+
+@@@CODE ./introduction_chaospy.py fromto: # example quadrature@# end example quadrature
+
+In the following all quadrature rules implemented in chaospy are highlighted:
+
+|---------------c---------------------------------c---------------------------------c-----------------|
+| Collection of quadrature rules  | Name                            | Key                             |
+|---------------c---------------------------------c---------------------------------c-----------------|
+| Optimal Gaussian quadrature     | Gaussian                        | G                               |
+| Gauss-Legendre quadrature       | Legendre                        | E                               |
+| Clenshaw-Curtis quadrature      | Clenshaw                        | C                               |
+| Leja quadrature                 | Leja                            | J                               |
+| Hermite Genz-Keizter 16 rule    | Genz                            | Z                               |
+| Gauss-Patterson quadrature rule | Patterson                       | P                               |
+|-----------------------------------------------------------------------------------------------------|
+
+It is also possible to use sparse grid quadrature. For this purpose Clenshaw-Curtis method is advised since it is nested.
+
+In the following example we show sparse vs. normal quadrature nodes:
+
+@@@CODE ./introduction_chaospy.py fromto: # example sparse grid quadrature@# end example sparse grid quadrature
+
+=== Step 4.c: Polynomial Chaos Expansion ===
+
+After the model is evaluated for all integration nodes, the polynomial chaos expansion can be generated with the following method:
+@@@CODE ./introduction_chaospy.py fromto: # spectral projection@# end spectral projection
+
+In the following we show again a complete example for polynomial chaos expansion using the pseudo spectral approach to calculate the
+expansion coefficients.
+The model applied the same simple mathematical expression as before:
+!bt
+\begin{equation}
+ y(z_1, z_2) = z_1 + z_1 z_2
+label{eq:dummy_model_repeat}
+\end{equation}
+!et
+The random variables for $Z_1, Z_2$ are defined as simple uniform random variables:
+!bt
+\begin{equation}
+Z_1 = \mbox{U}(0,1), \quad Z_2 = \mbox{U}(0,1)
+label{eq:dummy_rv_repeat}
+\end{equation}
+!et
+
+@@@CODE ./introduction_chaospy.py fromto: # example spectral projection@# end example spectral projection
+
+
+===== Step 5: Statistical Analysis =====
+label{sec:statistical_analysis}
+
+Once the polynomial chaos expansion is created either with _pseudo-spectral projection_ or with _regression_ method
+The calculation of statistics is straight forward.
+The following listing gives an overview of all available methods take all the same input parameter the _polynomial-expansion_ and
+the _joint-distribution_ (see also example below).
+
+Note, that one can also calculate uncertainty statistics on distributions only as well.
+
+=== Uncertainty quantification ===
+
+* Expected value: `cp.E`
+* Variance: `cp.Var`
+* Standard deviation: `cp.Std`
+* Curtosis: `cp.Kurt`
+* Skewness: `cp.Skew`
+* Distribution of Y: `cp.QoI_Dist`
+
+* Prediction intervals: `cp.Perc`, which is a method to calculate percentiles: an additional argument defining the percentiles needs to be passed.
+
+If multiple quantities of interest are available:
+
+* Covariance matrix: `cp.Cov`
+* Correlation matrix: `cp.Corr`
+* Spearman correlation: `cp.Spearman`
+* Auto-correlation function: `cp.Acf`
+
+@@@CODE ./introduction_chaospy.py fromto: # example uq@# end example uq
+
+=== Sensitivity analysis ===
+
+The variance bases sensitivity indices can be calculated directly from the expansion.
+The `chaospy` package provides the following methods:
+
+* first order indices: `cp.Sens_m`
+* second order indices: `cp.Sens_m2`
+* total indices: `cp.Sens_t`
+
+Here is an example for the first and total indices for both expansions:
+
+@@@CODE ./introduction_chaospy.py fromto: # example sens@# end example sens
+
+======= References =======
+
+BIBFILE: papers.pub
