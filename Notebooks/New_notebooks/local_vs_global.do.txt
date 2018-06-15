@@ -1,0 +1,55 @@
+======= Local versus global sensitivity analysis =======
+
+Motivation and useful purposes of sensitivity analysis
+
+ * Parameter prioritization of parameters of high sensitivity (importance)
+ * Parameter fixation of parameters of low sensitivity (importance)
+ * Reveal surprising relations/properties of the model
+ * Indentify critical regions in the input parameter space
+
+
+===== Local approaches based on derivatives =====
+
+Many sensitivity analyses found in the scientific literature are based
+on derivatives.  This fact has naturally a rational basis as the
+partial derivative $\partial y/\partial Z_i$ of a model predicion $y$
+with respect to an input $Z_i$, can be understood as the mathematical
+representation of the sensitivity of $y$ with respect to $Z_i$.
+
+Even though a local, partial derivative approach is computationallyXS
+inexpensive it has in general limited usage for nonlinear models. The
+derivatives are linearizations of the model sensitivities around the
+point in the parameter space at which they are evaluated, and may only
+be extrapolated to provide information on the sensitivity in other
+regions of the parameter space in the case of a linear model.
+
+As a first motivation you may consider the ratio areas of circle with
+diameter $D$ to the corresponding square with sides $D$, as an optimistic approximation of the portion of the parameter space you might represent with a one factor at the time (OAT) approach:
+
+!bt
+\begin{equation}
+\frac{1}{4} \; \frac{\pi \, D^2}{D^2} \approx 3/4 
+\end{equation}
+!et
+
+
+FIGURE: [figs/hypersphere, width=400 frac=0.7] Area ratio of circle to a square.
+
+
+You may compute the corresonding ratio for a sphere and a cube
+yourself. For higher dimensions we provide a code snippet below which
+calculates the ratio of a "hypersphere":
+"https://en.wikipedia.org/wiki/N-sphere#Recurrences" to a
+hypercube. This is you motivate why you should avoid "one factor at
+the time" analyses for sensitivity analysis in higher dimensions with multiple parameters.
+
+@@@CODE ./python_source/oat_illustration.py fromto:# See https://en.wikipedia.org/wiki/N-sphere#Recurrences@
+
+
+
+
+
+% if FOR_SLIDES == 'NO':
+this is not for slides
+% endif
+
