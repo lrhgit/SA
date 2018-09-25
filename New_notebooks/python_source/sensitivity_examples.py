@@ -109,7 +109,8 @@ if __name__ == '__main__':
     # Theoretical sensitivity indices
     std_y = np.sqrt(np.sum((w * zm[:, 1])**2))
     s = w * zm[:,1]/std_y
-    
+
+    import pandas as pd
     print("\nTheoretical sensitivity indices\n")
     row_labels= ['S_'+str(idx) for idx in range(1,Nrv+1)]
     print(pd.DataFrame(s**2, columns=['S analytic'],index=row_labels).round(3))
