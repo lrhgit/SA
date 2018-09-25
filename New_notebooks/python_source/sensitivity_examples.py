@@ -15,7 +15,7 @@ from monte_carlo import generate_sample_matrices_mc
 from monte_carlo import calculate_sensitivity_indices_mc
 import pandas as pd
 from operator import index
-
+from monte_carlo import generate_sample_matrices_mc
 
 # start the linear model
 def linear_model(w, z):
@@ -154,6 +154,8 @@ if __name__ == '__main__':
 
     # Monte Carlo
     # get joint distributions
+    from sensitivity_examples_nonlinear import generate_distributions
+    
     jpdf = generate_distributions(zm)
 
     Ns_mc = 1000000
@@ -192,9 +194,10 @@ if __name__ == '__main__':
 #     print(pd.DataFrame(rel_errors,columns=['Error Smc','Error Spc'],index=row_labels).round(3))
 
     # Polychaos convergence
+    from numpy import linalg as LA
     Npc_list = np.logspace(1, 3, 10).astype(int)
     error = []
-
+    
     for i, Npc in enumerate(Npc_list):
         Zpc = jpdf.sample(Npc)
         Ypc = linear_model(w, Zpc.T)
