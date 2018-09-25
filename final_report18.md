@@ -2,7 +2,7 @@
 
 ##  Mainstreaming Sensitivity Analysis And Uncertainty Auditing
 
-### Jeroen van der Sluijs (Bergen), Andrea Saltelli (Bergen), Leif Rune Hellevik (NNTU), Philip B. Stark (Berkeley)
+### Jeroen van der Sluijs (Bergen), Andrea Saltelli (Bergen), Leif Rune Hellevik (NTNU), Philip B. Stark (Berkeley)
 
 ### 25 September 2018
 
@@ -27,7 +27,8 @@ here: https://github.com/pbstark/SA
 This repository exists, but the permissions are currently set to limit access while
 we polish the materials; we expect to make it public in December.
 
-1. We have co-authored a number of grant proposals (listed below).
+1. We have co-authored a number of grant proposals and papers (listed below)
+as a result of this collaboration.
 
 ### New research directions
 
@@ -41,10 +42,15 @@ SA.
 This requires new measures of "variable importance" or "feature importance" 
 to compare SA to more standard statistical methods,
 and careful thought about the target of sensitivity.
-For instance, it might be some function of the predictions and the data, e.g., 
-prediction mean-squared error, either in sample (i.e., on the training data) or out 
-of sample (i.e., on held-out test data), or a loss function that depends on
-whether the procedure identifies the "correct" variables.
+For instance, the loss function might be some function of the predictions and the data, e.g., 
+prediction mean-squared error, either in-sample (i.e., on the training data) 
+or out-of-sample (i.e., on held-out test data), or a function that measures the
+extent to which the procedure identifies the "correct" variables.
+
+More generally, the SA framework can make it possible to study the stability of results to
+"natural variation" (noise, the particular sample or cases included, etc.)
+and "researcher variation" (choices including data cleaning, 
+pre-transformations, the functional form of the model, smoothing, variable selection, etc.)
 
 This framing involves a shift of perspective from
 sampling "rows" (cases) with or without replacement 
@@ -55,14 +61,16 @@ sample from some larger real or hypothetical population of cases---a "bootstrap"
 which could provide upper bounds on the generalizability of results.
 Interesting questions about this approach include:
 
-+ whether this would lead to faster convergence of the numerical approximation to the Sobol’ 
-index to the true theoretical value, and
++ whether this would lead to faster convergence of the numerical 
+approximation to the Sobol' index to the true theoretical value
 
-+ whether it introduces any bias in the estimation of the Sobol' index
++ whether it introduces bias into the estimation of the Sobol' index
+
++ the connections among this approach, more traditional statistical approaches, and
+emerging approaches, such as Yu's "Estimation Stability" and ES-CV
 
 
-
-### Publications
+### Publications related to Peder Sather funding
 
 1. Becker, W., P. Paruolo, and A. Saltelli, 2018. Variable selection in regression
 models using global sensitivity analysis, Submitted to _Journal of Applied Econometrics_.
@@ -70,18 +78,23 @@ models using global sensitivity analysis, Submitted to _Journal of Applied Econo
 1. F.E. Fossan, J. Sturdy, L.O. Mueller, A. Strand, A.R. Bråten, A. Jørgensen, R. Wiseth, 
 and L.R. Hellevik, 2018. Uncertainty quantification
 and sensitivity analysis for computational FFR estimation in stable coronary artery disease.
-to appear in _Cardiovascular Engineering and Technology_.
+_Cardiovascular Engineering and Technology_ (to appear).
 
 1. Lo Piano, S., A. Saltelli, and J. van der Sluijs, 2018.
 Silver as a techno/biophysical constraint for a large-scale development of Solar Photovoltaics? 
 Scenario-making to the year 2050 supported by experts engagement and global sensitivity analysis,
 _Frontiers in Energy Research_ (in prep).
 
-1. Lo Piano, S., D. Albrecht, S. Tarantola, F. Ferretti, and A. Saltelli,
-2018. A new sample-based algorithm to compute the total sensitivity index, under revision
+1. Lo Piano, S., D. Albrecht, S. Tarantola, F. Ferretti, and A. Saltelli, 2018.
+A new sample-based algorithm to compute the total sensitivity index, under revision
 for _Reliability Engineering and System Software_.
 
+1.  Saltelli, A., and P.B. Stark, 2018. Fixing stats: social and cultural
+issue, _Nature Correspondence__, 16 January, 
+doi: 10.1038/d41586-018-00647-9, https://www.nature.com/articles/d41586-018-00647-9
+
 1. Saltelli, A., 2018. Should statistics rescue mathematical modelling? ArXiv, 1712.06457
+(This explicitly discusses "mainstreaming" SA.)
 
 1. Saltelli, A., K. Aleksankina, W. Becker, P. Fennell, F. Ferretti,
 N. Holst, L. Sushan, and Q. Wu, 2018. Why So Many Published Sensitivity Analyses
@@ -92,7 +105,7 @@ under revision for _Journal of Environmental Modelling and Software_.
 _15_(4), 40--43. https://www.significancemagazine.com/593 (unfortunately, we failed to acknowledge
 support in this article, but it was an outcome of the collaboration)
 
-### Presentations and short courses related to the collaboration
+### Presentations and short courses related to the Peder Sather collaboration
 
 1. Uncertainty quantification and sensitivity analysis for cardiovascular model predictions.
 L.R. Hellevik. 8th World Congress of Biomechanics. Session: Modelling uncertainty and 
