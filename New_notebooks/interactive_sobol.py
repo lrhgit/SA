@@ -16,6 +16,5 @@ def update_Sobol(N):
     ax2.scatter(numpy_sample[:,0],numpy_sample[:,1],color='red')
     ax1.set_title('Sobol sequences')
     ax2.set_title('Random sampling')
-
+    
     return f
-

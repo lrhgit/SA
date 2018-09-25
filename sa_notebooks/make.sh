@@ -1,51 +1,63 @@
-#!/bin/sh
-set -x # display shell commands prior to execution
-#name=chaospy_tut
-#name=sensitivity_introduction_with_regression
-#name=preliminaries
-#name=chaospy_wk_tut
-#name=sensitivity_higher_order
-#name=sensitivity_introduction_interactive
-#name=local_vs_global
-name=sobol_interactive
-#name=sobol_interactive_tmp
-#name=monte_carlo
-#name=introduction_gpc
-#name=wall_models
-#name=exercises.do.txt
-#name=index.do.txt
+#!/bin/bash
+# Translate .tex files in .. to doconce
+set -x  # Show all commands prior to execution
+#
+function system {
+  "$@"
+  if [ $? -ne 0 ]; then
+    echo "make.sh: unsuccessful command $@"
+    echo "abort!"
+    exit 1
+  fi
+}
 
-if [ $# -ge 1 ]; then
-  FOR_SLIDES=$1
-else
-  FOR_SLIDES=any
-fi
-opt="FOR_SLIDES=$FOR_SLIDES"
+#code=vrb
+code=pyg
+
+pdf_opt="-shell-escape"
+options="--no_abort  --encoding=utf-8 --allow_refs_to_external_docs"
+
+function compile {
+name=$1
+system doconce format pdflatex $name --latex_code_style=$code $options 
+#system doconce format pdflatex $name --latex_code_style=$code --no_abort
+system doconce replace 'subsection{Nomenclature}' 'centerline{\textbf{Nomenclature}}\par\vspace{4mm}\par' $name.tex
+system doconce replace '10pt]{article}' '12pt, a4paper]{book}' $name.tex
+system doconce replace '${bbox()}' '' $name.tex
+system doconce replace '${ebox()}' '' $name.tex
+#system doconce replace '\newcoomand' '\newcommand' newcommands.tex
+#system doconce replace 'example_google' '"\texttt{example\_google}"' $name.tex
+system pdflatex $pdf_opt $name
+#system makeindex $name
+system bibtex $name
+system pdflatex $pdf_opt $name
+system pdflatex $pdf_opt $name
+}
+
+function generate_html {
+name=$1
+doconce format html $name --encoding=utf-8 $doc_options  $exercise_options
+doconce split_html $name.html --pagination --nav_button=top+bottom 
+python preload_movie_html.py 
+}
 
 
-#opt=$opt," SOLUTION=YES"
 
-wrap=$name
+function generate_ipynb {
+    name=$1
+#    local local_ipynb_options='--encoding=utf-8 --ipynb_admon=hrule --ipynb_disable_mpl_inline'
+#    echo "local variable $local_ipynb_options"
+#   doconce format ipynb $name $local_ipybn_options
+    doconce format ipynb $name --encoding=utf-8 --ipynb_admon=hrule --ipynb_disable_mpl_inline --ipynb_cite=latex-plain
+}
 
-# doconce format html $wrap --html_style=bootstrap_bluegray --examples_as_exercises --html_links_in_new_window --device=screen  --html_figure_hrule=none --html_DOCTYPE --encoding=utf-8
-# doconce split_html $wrap.html --pagination --nav_button=top+bottom
 
+exercise_options='--without_answers --without_solutions'
+#ipynb_options='--encoding=utf-8 --ipynb_admon=hrule --ipynb_disable_mpl_inline' 
+doc_options='--encoding=utf-8 --ipynb_admon=hrule $opt --without_solutions'
 
-#doconce format ipynb $wrap --ipynb_admon=quote
-doconce format ipynb $wrap --ipynb_admon=hrule $opt --without_solutions
-
-#exit
-
-# Wise to run latex now and then to get error messages in equations
-# (will lead to display errors in MathJax anyway...)
-# doconce format pdflatex $wrap --device=paper --encoding=utf-8 $opt
-# doconce ptex2tex $wrap envir=Verbatim  # very simple code envir
-
-# pdflatex $wrap
-# bibtex $wrap
-# pdflatex $wrap
-# pdflatex $wrap
-
-#--urlcheck
-#--section_numbering=on (problem with example as exercises)
-# --html_bootstrap_navbar=off turns off the navigation bar
+# system doconce spellcheck -d ./.dict4spell.txt $name.do.txt
+# Compile all doconce files
+for name in `ls *.do.txt`; do
+    generate_ipynb $name 
+done

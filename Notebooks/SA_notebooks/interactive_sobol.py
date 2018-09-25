@@ -21,22 +21,23 @@ def update_Sobol(N,Sm1,Sm2,Sm3):
     ax[0][1].clear()
     ax[1][0].clear()
     ax[1][1].clear()
+    
+    print('Samples:',N)
         
-    sample_0 = np.random.rand(2**N, 2)
-    samples_1 = jpdf.sample(size=2**N, rule=Sm1)
-    samples_2 = jpdf.sample(size=2**N, rule=Sm2)
-    samples_3 = jpdf.sample(size=2**N, rule=Sm3)
-
-
-    ax[0][0].scatter(sample_0[: 0],sample_0[: 1],color='b')
-    ax[0][1].scatter(*samples_1,color='b')
-    ax[1][0].scatter(*samples_2,color='b')
-    ax[1][1].scatter(*samples_3,color='b')
+    samples0 = jpdf.sample(size=2**N, rule='RG') 
+    samples1 = jpdf.sample(size=2**N, rule=Sm1)
+    samples2 = jpdf.sample(size=2**N, rule=Sm2)
+    samples3 = jpdf.sample(size=2**N, rule=Sm3)
     
-    ax[0][0].set_title('Random')
-    ax[0][1].set_title(Sm1)
-    ax[1][0].set_title(Sm2)
-    ax[1][1].set_title(Sm3)
+    ax[0][0].scatter(*samples0,color='b')
+    ax[0][1].scatter(*samples1,color='b')
+    ax[1][0].scatter(*samples2,color='b')
+    ax[1][1].scatter(*samples3,color='b')
     
+    ax[0][0].set_title(cp_smpl_dict['RG'])
+    ax[0][1].set_title(cp_smpl_dict[Sm1])
+    ax[1][0].set_title(cp_smpl_dict[Sm2])
+    ax[1][1].set_title(cp_smpl_dict[Sm3])
+
     
     plt.show()    

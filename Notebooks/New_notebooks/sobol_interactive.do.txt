@@ -1,9 +1,0 @@
-===== Sobol sequences =====
-
-
-
-@@@CODE ./python_source/sobol_illustration.py 
-
-
-
-
