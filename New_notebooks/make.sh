@@ -70,3 +70,9 @@ done
 
 # name=interactive_gstar_function.do.txt
 # generate_ipynb $name 
+
+
+# remove aux files
+rm tmp_mako*.*
+rm tmp_preprocess*.*
+rm *.tar.gz
