@@ -68,8 +68,9 @@ for name in `ls *.do.txt`; do
 done
 
 
-# name=interactive_gstar_function.do.txt
-# generate_ipynb $name 
+name=interactive_gstar_function.do.txt
+#name=interactive_g_function.do.txt
+#generate_ipynb $name 
 
 
 # remove aux files

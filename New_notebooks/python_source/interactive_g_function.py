@@ -42,7 +42,9 @@ def update_Sobol(**kwargs):
     ax.bar(x_tick_list,Si,width,color='blue')
     ax.bar(x_tick_list+width,ST,width,color='red')        
     ax.legend(['First order indices','Total indices'])
-      
+
+
+# Analytical sliders
 k=4 #number of prms
 a_lbls=['a'+str(i) for i in np.arange(k)]
 Si=np.zeros(k)
@@ -54,7 +56,6 @@ my_sliders=[]
 for i in range(k):
     my_sliders.append(widgets.FloatSlider(min=0, max=15, value=6.52, description=a_lbls[i]))
 
-
 slider_dict = {slider.description:slider for slider in my_sliders}
 ui_left = widgets.VBox(my_sliders[0::2]) 
 ui_right = widgets.VBox(my_sliders[1::2])
@@ -63,5 +64,6 @@ ui=widgets.HBox([ui_left,ui_right])
 out=widgets.interactive_output(update_Sobol, slider_dict) 
 display(ui,out)
 
+# End Analytical computations      
 
-# End Analytical computations
+
