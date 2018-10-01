@@ -19,7 +19,7 @@ def f(x):
     return x
 ```
 
-Please select whether you have an excel spreadsheet already available or you would rather interactively compile the NUSAP scores. In the former case, the first column of the file should include the expert denomination (e.g. cell A2: 'Expert1', cell A3: 'Expert 2' and so forth). The other columns should be about the criteria addressed (e.g. cell B1: 'proxy', cell C1: 'validation', cell D1: 'reliability' and so forth). Please leave cell A1 empty.
+Please select whether you have an excel spreadsheet already available or you would rather interactively compile the NUSAP scores. If you have a file available, the first column should include the experts names (e.g. cell A2: 'Expert1', cell A3: 'Expert 2' and so forth). The other columns should be about the criteria addressed (e.g. cell B1: 'proxy', cell C1: 'validation', cell D1: 'reliability' and so forth). Please leave cell A1 empty. The cells are to be filled with the score a given expert attributes to a given proxy: e.g. cell 'B2' shall contain Expert 1's score on 'proxy'.
 
 ```python
 chart = interactive(f, x=['file','compile'])
@@ -41,7 +41,7 @@ Expert = widgets.Dropdown(options=[e for e in range(2,9)],value=2,description='E
 display(Expert)
 ```
 
-Select how many criteria.
+Select how many criteria and their name.
 
 ```python
 Criteria = widgets.Dropdown(options=[c for c in range(2,11)],value=3,description='Criteria:',disabled=False,)
@@ -91,6 +91,7 @@ display(plot)
 It is time to finally visualise your plot. :-)
 
 ```python
+#Radar plot based on https://python-graph-gallery.com/ - check it out, it is full of amazing features! :-)
 if plot.children[0].value == 'radar':
         # ------- PART 1: Create background
 
