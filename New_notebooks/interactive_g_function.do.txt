@@ -1,0 +1,180 @@
+======= Sensitivity indices for Sobol's G function  =======
+AUTHOR: Leif Rune Hellevik
+
+Run the first cell to initialise plotting and printing modules for later use (and some system settings).
+
+@@@CODE ./python_source/notebook_setup.py
+
+
+===== Analytical computation of sensitivity indices for Sobol's G function =====
+
+label{sec:G_functions}
+
+A function which has proved to be useful as a test function with analytical solutions for the sensitivity indices is Sobol's G function which is defined as:
+
+!bt
+\begin{equation}
+Y=G(X) =  G(X_1, X_2,\ldots,X_k,a_1, a_2,\ldots,a_k)  = \prod_{i=1}^{k} g_i label{eq:1}
+\end{equation}
+!et
+where
+!bt
+\begin{equation}
+g_i = \frac{|{4 \, X_i}-2|+{a}_i}{1+{a}_i} label{eq:2}
+\end{equation}
+!et
+
+and all the input factors $X_i$ are assumed to be uniformly
+distributed in the interval $[0,1]$, an the coefficients $a_i$ are
+assumed to be positive real numbers $(a_i \leq 0).$  The number of
+factors *k* can be varied as the reader pleases, but the minimum
+number to produce a meaningful inference is set at three.
+
+As you will be able to explore below, the sensitivity $S_i$ of $G$ in
+(ref{eq:1}) with respect to a specific input factor $X_i$, will depend
+on the value of the corresponding coefficient $a_i$; small values of
+$a_i$ (e.g. $a_i=0$) will yield a high corresponding $S_i$, meaning
+that $X_i$ is an important/influential variable on the variance or
+uncertainty of $G$.
+
+We have implemented Sobol's  G function in (ref{eq:1}) and  (ref{eq:2}) in the code snippet below:
+
+@@@CODE ./python_source/chaospy_g_function.py fromto:# model function@# end model function
+
+
+The sensitivity indices $S_i$ and $S_{Ti}$ for $Y=G(X)$ in
+eq. (ref{eq:1}) may be derived as outlined in cite{saltelli2010}
+(or "online": "https://www.sciencedirect.com/science/article/pii/S0010465509003087").
+
+The conditional variance $V_i$ may be found to be:
+!bt
+\begin{equation}
+V_i = V_{X_i} \left (E_{X_{\sim i}} (Y \;| \;X_{i}) \right) = \frac{1/3}{(1+a_i)^2} label{eq:Vi}
+\end{equation}
+!et
+
+# while the conditional variance $V\left (E(Y \; | \; X_{i_1}, X_{i_1}, X_{i_1}, \ldots, X_{i_s}) \right)$ is given by:
+
+# !bt
+# \begin{equation}
+# V\left (E(Y \; | \; X_{i_1}, X_{i_1}, X_{i_1}, \ldots, X_{i_s}) \right) = \prod_{j=1}^{s} \left (1 + V_j \right) -1 label{eq:Vscond}
+# \end{equation}
+# !et
+
+
+while the $V_{T_I}$ and the total variance $V$ are given by:
+
+!bt
+\begin{equation}
+V_{T_i} = V_i \; \prod_{j\neq i} (1+V_j) \qquad \text{and} \qquad V = \prod_{i=1}^k (1+V_i) -1
+label{eq:4}
+\end{equation}
+!et
+Consequently the first order sensitivity indices $S_i$ of $Y=G(X)$, are given by
+
+!bt
+\begin{equation}
+S_i=\frac{V_i}{V}
+\end{equation}
+!et
+
+# The expressions for the variance obtained when keeping one parameter
+# fixed and varying all the others can be found below alow with the
+# expression for the total variance.  The Sensitivity indices
+# expressions can be easily retrieved from these.
+
+
+In the code snippet below allow you to experiment interactively to so
+how the values of $a_i$ affect the corresponding $S_i$, i.e the
+sensitivity of $G$ with respect to $X_i$.
+
+
+
+@@@CODE ./python_source/interactive_g_function.py fromto:# Analytical computations@# End Analytical computations
+
+Use the sliders to see how the sensitivities vary with the values of $a_i$, and reflect on the effect. 
+Do you observe the effect stated above, that small values of
+$a_i$ (e.g. $a_i=0$) will yield high corresponding $S_i$. You may change all the parameters simultaneously or one at the time.
+
+You may also change the number of parameters *k* directly in the
+python-code, however note that this will have an impact on the
+computing time. In particular, the computing time for the numerical
+approximations with *chaospy* will be sensitive to *k*.
+
+If more than one factor has low $a_i$, high interaction effects will
+result.
+
+ * An extreme and possibly worst case scenario for the g function is the setting when all $a_i$’s are zero, as all factors will interact and be of equal importance. Check it out!!!
+
+ * How will you assess a setting with only some $a_i$’s are zero and all others are large (e.g. $a_i \geq 9$ )? 
+
+Note that the G function has a singularity in each of its $k$ dimensions corresponding to the points xi = 1.  
+
+
+
+===== Approximation of the sensitivity indices for Sobol's G function with spectral expansions =====
+
+In this section we show the spectral expansion module "chaospy":
+"https://github.com/jonathf/chaospy" may be used to compute the Sobol
+indices for Sobol's G function.  A more in depth treatment of
+`chaospy` and its usage is provided in the separate notebook "A
+practical introduction to polynomial chaos with the chaospy package":
+"introduction_gpc.ipynb". Furthermore, you may find our previous "A
+Guide to Uncertainty Quantification and Sensitivity Analysis for
+Cardiovascular Applications" cite{eck2015guide} as a useful
+introduction to how polynomial chaos expansions may be used for
+UQ&S. We are therefore focusing on the application of the spectral
+expansions and how they agree with the analytical solutions for the
+indices, rather than presenting the spectral expansion theory.
+
+
+@@@CODE ./python_source/chaospy_g_function.py fromto:# Si with chaospy for G-function@# end Si with chaospy for G-function
+
+In the code-snippet above we compare both the first order indices `S_pc` and the total indices `S_tpc` computed with chaospy, and print them in columns along side the analytical indices and the relative errors. You may experiment how the error is affected by the number of samples `Ns`.
+
+=== Spectral expansions for computation of  Sobol's sensitivity indices  ===
+
+To better facilitate and encourage your experimentation with the impact of changes in the coefficients $a_i$, number of samples, and polynomial order for the spectral expansions in the chaospy module, we make use of interactive widgets with sliders for all these coefficients and variables.
+
+Run the code snippet below, and you will see sliders for $a_i$, number
+of samples `NS` and polynomial order. Once you change one the slider
+values, the chaospy approximations of the sensitivity indices will be
+recomputed and the new results will be presented. Bear in mind that
+the computational time is dependent on the number of samples and the
+CPU capacity of the machine you are running this notebook on.
+
+
+@@@CODE ./python_source/chaospy_g_function.py fromto:# chaospy G-function with sliders@# End chaospy G-function with sliders
+
+=== Monte Carlo simulations for computation of sensitivity indices  ===
+
+## @@@CODE ./python_source/mc_g_function.py fromto:# Si with monte carlo for G-function@# end Si with monte carlo for G-function
+
+
+Some text to separate the code
+
+@@@CODE ./python_source/interactive_mc_g_function.py fromto:# Si with monte carlo for G-function@# end Si with monte carlo for G-function
+
+=== Comparison of MC and PC for sensitivity indices computations ===
+
+@@@CODE ./python_source/interactive_comparison_mc_pc.py fromto:# Si comparison of mc and pc for G-function@# end Si comparison of mc and pc for G-function
+
+========= References =========
+
+BIBFILE: ./references/papers.pub
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
