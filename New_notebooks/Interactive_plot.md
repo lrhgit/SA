@@ -1,12 +1,18 @@
 # NUSAP visualization tool
 
-```python
+<!-- AUTHOR: Samuele Lo Piano -->
+<!-- AUTHOR:
+Jeroen Van der Sluijs -->
+**Samuele Lo Piano**, **Jeroen Van der Sluijs** <br/>
+[slopiano@gmail.com](mailto:s.lopiano@gmail.com)
+
+```{.python .input}
 from __future__ import print_function
 from ipywidgets import interact, interactive, fixed, interact_manual
 import ipywidgets as widgets
 ```
 
-```python
+```{.python .input}
 import matplotlib.pyplot as plt
 import pandas as pd
 from math import pi
@@ -14,50 +20,61 @@ import seaborn as sns
 import numpy as np
 ```
 
-```python
+```{.python .input}
 def f(x):
     return x
 ```
 
-Please select whether you have an excel spreadsheet already available or you would rather interactively compile the NUSAP scores. If you have a file available, the first column should include the experts names (e.g. cell A2: 'Expert1', cell A3: 'Expert 2' and so forth). The other columns should be about the criteria addressed (e.g. cell B1: 'proxy', cell C1: 'validation', cell D1: 'reliability' and so forth). Please leave cell A1 empty. The cells are to be filled with the score a given expert attributes to a given proxy: e.g. cell 'B2' shall contain Expert 1's score on 'proxy'.
+Please select whether you have an excel spreadsheet already available or you
+would rather interactively compile the NUSAP scores. If you have a file
+available, the first column should include the experts names (e.g. cell A2:
+'Expert1', cell A3: 'Expert 2' and so forth). The other columns should be about
+the criteria addressed (e.g. cell B1: 'proxy', cell C1: 'validation', cell D1:
+'reliability' and so forth). Please leave cell A1 empty. The cells are to be
+filled with the score a given expert attributes to a given proxy: e.g. cell 'B2'
+shall contain Expert 1's score on 'proxy'. Scores shall be included in the range
+0-4.
 
-```python
+```{.python .input}
 chart = interactive(f, x=['file','compile'])
 display(chart)
 ```
 
-**You can skip the following cell if you do not have a file available. Otherwise, please insert your file path, including the document name.** **Extensions compatible: .xls, .xlsx**
+**You can skip the following cell if you do not have a file available.
+Otherwise, please insert your file path, including the document name.**
+**Extensions compatible: .xls, .xlsx**
 
-```python
-if chart.children[0].value='file':
+```{.python .input}
+if chart.children[0].value=='file':
   path = widgets.Text()
   display(path)
 ```
 
-You can skip to the **plot** cell if you already have a file available. Select the number of experts.
+You can skip to the **plot** cell if you already have a file available. <br/>
+Otherwise, select the number of experts.
 
-```python
+```{.python .input}
 Expert = widgets.Dropdown(options=[e for e in range(2,9)],value=2,description='Experts:',disabled=False)
 display(Expert)
 ```
 
-Select how many criteria and their name.
+Select the number of criteria and their names.
 
-```python
+```{.python .input}
 Criteria = widgets.Dropdown(options=[c for c in range(2,11)],value=3,description='Criteria:',disabled=False,)
 display(Criteria)
 ```
 
-```python
+```{.python .input}
 accordion = widgets.Accordion(children=[widgets.Text() for cr in range(Criteria.value)])
 for cr in range(Criteria.value):
     accordion.set_title(cr, 'Criterion'+str(cr+1))
 accordion
 ```
 
-Select the scores for those criteria.
+Attribute a score to those criteria.
 
-```python
+```{.python .input}
 tab_content = [['value' for cr in range(Criteria.value)] for ex in range(Expert.value)]
 children = [[widgets.Text(description=name) for name in tab_content[ex]] for ex in range(Expert.value)]
 tab = [widgets.Tab() for ex in range(Expert.value)]
@@ -70,27 +87,28 @@ for ex in range(Expert.value):
     display(tab[ex])
 ```
 
-Define the dataframe for the final plot.
+Set the dataframe for the final plot.
 
-```python
+```{.python .input}
 # Set data
-if chart.children[0].value='compile':
+if chart.children[0].value=='compile':
+  Se = pd.Series(["Expert "+str(ex+1) for ex in range(Expert.value)])  
   df = pd.DataFrame({k:[tab[ex].children[index].value for ex in range(Expert.value)] for index, k in enumerate(keys)}, \
-    index=[Se.values[0][ex] for ex in range(Expert.value)])
-if chart.children[0].value='file':
+    index=[Se.values[ex] for ex in range(Expert.value)])
+if chart.children[0].value=='file':
   df = pd.read_excel(path.value)
 ```
 
 Choose whether you would like to visualise the final data in a radar or boxplot.
 
-```python
+```{.python .input}
 plot = interactive(f, x=['radar','boxplot'])
 display(plot)
 ```
 
 It is time to finally visualise your plot. :-)
 
-```python
+```{.python .input}
 #Radar plot based on https://python-graph-gallery.com/ - check it out, it is full of amazing features! :-)
 if plot.children[0].value == 'radar':
         # ------- PART 1: Create background

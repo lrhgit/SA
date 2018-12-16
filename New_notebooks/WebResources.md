@@ -1,16 +1,18 @@
 # Annotated list of educational web resources on uncertainty and quality in science for policy
 
-_Author: Jeroen P. van der Sluijs [Jeroen.Sluijs@uib.no](mailto:Jeroen.Sluijs@uib.no)_
+<!-- AUTHOR: Jeroen Van der Sluijs -->
+**Jeroen Van der Sluijs**, [Jeroen.Sluijs@uib.no](mailto:Jeroen.Sluijs@uib.no)
 
 ## Online courses
 
 ### [Discovering Uncertainty and Knowledge Quality Assessment](https://proxy.eplanete.net/galleries/broceliande7/node/1584/1584/pathway)
 
-This online teaching resource on uncertainty and knowledge quality in science for policy starts with a general introduction to the challenges of interfacing science and policy regarding complex and contested issues such as climate change, biodiversity loss, genetically modified crops, and environmental health risks of ambient particulate matter. It introduces the various [models of interfacing science and policy](https://proxy.eplanete.net/galleries/broceliande7/node/997/1584/grain) and their strengths and limitations and introduces the concept of [post normal science](https://proxy.eplanete.net/galleries/broceliande7/node/975/1584/grain). Next, it discusses respectively:
+This online teaching resource on uncertainty and knowledge quality in science for policy starts with a general introduction to the challenges of interfacing science and policy regarding complex and contested issues such as climate change, biodiversity loss, genetically modified crops, and environmental health risks of ambient particulate matter. It introduces the various [models of interfacing science and policy](https://proxy.eplanete.net/galleries/broceliande7/node/997/1584/grain) and their strengths and limitations and introduces the concept of [post normal science](https://proxy.eplanete.net/galleries/broceliande7/node/975/1584/grain).
+Next, it discusses respectively:
 
 #### Illustrative Examples
 
-* [Five Consultants on Proctection Copenhagen Aquifer](https://proxy.eplanete.net/galleries/broceliande7/node/985/1584/grain)
+* [Five Consultants on Protection Copenhagen Aquifer](https://proxy.eplanete.net/galleries/broceliande7/node/985/1584/grain)
 * [Yucca Mountain: a million years of certainty](https://proxy.eplanete.net/galleries/broceliande7/node/1044/1584/grain)
 * [The scandal at the Netherlands Environmental Assessment Agency](https://proxy.eplanete.net/galleries/broceliande7/node/987/1584/grain)
 * [The scandal on the International Institute of Applied Systems Analysis (IIASA) Energy Scenario's](https://proxy.eplanete.net/galleries/broceliande7/node/986/1584/grain)
@@ -61,7 +63,7 @@ This online teaching resource on uncertainty and knowledge quality in science fo
 * [Pedigree analysis of assumptions of environmental health risk indicator (ozone)](https://proxy.eplanete.net/galleries/broceliande7/node/1034/1584/grain)
 * [Pedigree analysis of the health risks of a waste incinerator](https://proxy.eplanete.net/galleries/broceliande7/node/1033/1584/grain)
 * [External costs of nuclear energy: a pedigree analysis of assumptions](https://proxy.eplanete.net/galleries/broceliande7/node/1036/1584/grain)
-* [Monte Carlo analyisis of uncertainties in greenhouse gas emission inventories](https://proxy.eplanete.net/galleries/broceliande7/node/1039/1584/grain)
+* [Monte Carlo analysis of uncertainties in greenhouse gas emission inventories](https://proxy.eplanete.net/galleries/broceliande7/node/1039/1584/grain)
 * [Expert elicitation of health risks of Ultra Fine Particles](https://proxy.eplanete.net/galleries/broceliande7/node/1038/1584/grain)
 * [Application of model quality checklist to TIMER Energy model](https://proxy.eplanete.net/galleries/broceliande7/node/1040/1584/grain)
 * [Glossary of uncertainty terms](https://proxy.eplanete.net/galleries/broceliande7/node/1047/1584/grain)
@@ -83,11 +85,11 @@ Website with numerous tutorials and resources related to the NUSAP (Numeral Unit
 
 ### [JRC SAMO website on Sensitivity Analysis](https://ec.europa.eu/jrc/en/samo)
 
-This webssite by JRC SAMO provides a general introduction to Sensitivity Analysis of mathematical models. It has a FAQ, introduces the various methods such as Global Sensitivity Analysis, Monte Carlo Analysis, Response Surface Methodlogy, Screening Designs, Local Differential Analysis, FORM and SORM. It provides and discusses software tools for sensitivity analysis such as SimLab and presents an overview of handbooks and reference books for the field of Sensitivity Analysis. Every two years SAMO organises a summer school in Sensitivity Analysis.
+This website by JRC SAMO provides a general introduction to Sensitivity Analysis of mathematical models. It has a FAQ, introduces the various methods such as Global Sensitivity Analysis, Monte Carlo Analysis, Response Surface Methodology, Screening Designs, Local Differential Analysis,FORM and SORM. It provides and discusses software tools for sensitivity analysis such as SimLab and presents an overview of handbooks and reference books for the field of Sensitivity Analysis. Every two years SAMO organises a summer school in Sensitivity Analysis.
 
 ### [Books and excerpts at andreasaltelli.eu](http://www.andreasaltelli.eu/resources)
 
-Selection of (hand)books, bookchapters and articles in the field of sensitivity analysis, sensitivity auditing, science for policy, impact assessment.
+Selection of (hand)books, book chapters and articles in the field of sensitivity analysis, sensitivity auditing, science for policy, impact assessment.
 
 ## Good practice guidances
 
