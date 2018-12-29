@@ -4,7 +4,7 @@
 
 ### Jeroen van der Sluijs (Bergen), Andrea Saltelli (Bergen), Leif Rune Hellevik (NTNU), Philip B. Stark (Berkeley)
 
-### 25 September 2018
+### 28 December 2018
 
 We are grateful to the Peder Sather Fund for support, which has allowed us to develop
 a serious collaboration regarding sensitivity analysis and uncertainty quantification,
@@ -14,18 +14,22 @@ to use the tools routinely.
 ### Activities
 
 1. Stark visited Bergen in April, 2018, to collaborate on instructional Jupyter notebooks for
-sensitivity analysis and its mathematical and statistical foundations; 
-van der Sluijs, Hellevik, Saltelli, and Lo Piano (postdoc from Bergen/Barcelona)
+sensitivity analysis and its mathematical and statistical foundations.
+
+1. van der Sluijs, Hellevik, Saltelli, and Lo Piano (postdoc from Bergen/Barcelona)
 visited Berkeley in September, 2018 to continue collaboration and give guest lectures on
 sensitivity analysis, sensitivity auditing, and NUSAP in Statistics
-159/259 (van der Sluijs, Saltelli) and in the Statistics Department Neyman Lecture (van der Sluijs).
+159/259 (van der Sluijs, Saltelli). van der Sluijs gave the Neyman Lecture in the UCB
+Statistics Department.
 
 1. We created a set of Jupyter notebooks covering foundational mathematics and statistics
-for sensitivity analysis and fundaments of sensitivity analysis. 
+for sensitivity analysis and fundaments of sensitivity auditing. 
 The notebooks, related presentations, and other materials will be available
 here: https://github.com/pbstark/SA 
 This repository exists, but the permissions are currently set to limit access while
-we polish the materials; we expect to make it public in December.
+we polish the materials.
+We will happily grant access to The Peder Sather Center; please send the GitHub account
+information so we can set that up.
 
 1. We have co-authored a number of grant proposals and papers (listed below)
 as a result of this collaboration.
@@ -47,7 +51,7 @@ prediction mean-squared error, either in-sample (i.e., on the training data)
 or out-of-sample (i.e., on held-out test data), or a function that measures the
 extent to which the procedure identifies the "correct" variables.
 
-More generally, the SA framework can make it possible to study the stability of results to
+More generally, the SA framework makes it possible to study the stability of results to
 "natural variation" (noise, the particular sample or cases included, etc.)
 and "researcher variation" (choices including data cleaning, 
 pre-transformations, the functional form of the model, smoothing, variable selection, etc.)
