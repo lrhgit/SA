@@ -2,7 +2,7 @@ import chaospy as cp
 import matplotlib 
 import matplotlib.pyplot as plt
 import numpy as np
-import sobol_seq
+#import sobol_seq
 
 f, ax = plt.subplots(2, 2, sharey=True, sharex=True)
 
